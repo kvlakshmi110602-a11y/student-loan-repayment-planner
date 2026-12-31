@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-label="Architecture: demo page and React source call the Node REST API, which uses the student loan engine">
+  <rect width="920" height="300" fill="#111111"/>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#f5f0e8">
+    <rect x="20" y="40" width="200" height="80" rx="12" fill="#1d1d1d" stroke="#e63946"/>
+    <text x="120" y="75" text-anchor="middle">Demo page</text>
+    <text x="120" y="98" text-anchor="middle" font-size="12">public/index.html</text>
+    <rect x="20" y="170" width="200" height="80" rx="12" fill="#1d1d1d" stroke="#555555"/>
+    <text x="120" y="205" text-anchor="middle">React + TypeScript</text>
+    <text x="120" y="228" text-anchor="middle" font-size="12">src/ (source only)</text>
+    <rect x="360" y="105" width="200" height="80" rx="12" fill="#1d1d1d" stroke="#e63946"/>
+    <text x="460" y="140" text-anchor="middle">Node.js REST API</text>
+    <text x="460" y="163" text-anchor="middle" font-size="12">server/server.js :3042</text>
+    <rect x="700" y="40" width="200" height="80" rx="12" fill="#e63946"/>
+    <text x="800" y="75" text-anchor="middle" fill="#ffffff">Loan engine</text>
+    <text x="800" y="98" text-anchor="middle" font-size="12" fill="#ffffff">lib/studentLoan.js</text>
+    <rect x="700" y="170" width="200" height="80" rx="12" fill="#1d1d1d" stroke="#555555"/>
+    <text x="800" y="205" text-anchor="middle">5 plans + sensitivity</text>
+    <text x="800" y="228" text-anchor="middle" font-size="12">integer-cents money</text>
+    <path d="M220 80 L360 130" stroke="#f5f0e8" fill="none" marker-end="url(#a)"/>
+    <path d="M220 210 L360 160" stroke="#f5f0e8" fill="none" marker-end="url(#a)"/>
+    <path d="M560 130 L700 80" stroke="#f5f0e8" fill="none" marker-end="url(#a)"/>
+    <path d="M800 120 L800 170" stroke="#f5f0e8" fill="none" marker-end="url(#a)"/>
+    <text x="290" y="95" font-size="12">POST /api/analyze</text>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+    <path d="M0 0 L7 3 L0 6 Z" fill="#f5f0e8"/></marker></defs>
+</svg>
