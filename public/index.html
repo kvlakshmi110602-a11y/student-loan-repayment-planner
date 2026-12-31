@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Loan Repayment Planner — demo</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#f5f0e8}
+main{max-width:960px;margin:auto;padding:24px}
+h1{font-size:2rem}.accent{color:#e63946}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:.9rem}input{width:100%;padding:8px;margin-top:4px;box-sizing:border-box}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+.card{background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:16px}
+.big{font-size:1.6rem;font-weight:700}table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #333;padding:6px 10px;text-align:left}
+:focus-visible{outline:3px solid #e63946;outline-offset:2px}
+</style></head><body><main>
+<h1>Student Loan <span class="accent">Repayment</span> Planner</h1>
+<p>Demo page (sample data only — illustrative income-driven model, not a real federal plan, servicer quote, or advice). Change any assumption; results update from the Node.js REST API.</p>
+<form id="f" class="grid" aria-label="Loan assumptions"></form>
+<section class="cards" id="cards" aria-live="polite"></section>
+<h2>Compare repayment plans</h2>
+<table><thead><tr><th>Plan</th><th>First payment</th><th>Months</th><th>Total paid</th><th>Interest</th><th>Forgiven (model)</th></tr></thead>
+<tbody id="plans"></tbody></table>
+<h2>What if you pay extra each month?</h2>
+<table><thead><tr><th>Extra/mo</th><th>Payoff months</th><th>Months saved</th><th>Interest saved</th></tr></thead>
+<tbody id="sens"></tbody></table>
+<h2>Warnings</h2><ul id="warn"></ul>
+<script>
+const FIELDS=[["balance","Balance owed ($)"],["interestRate","Interest rate (%/yr)"],
+["termYears","Standard term (years)"],["annualIncome","Annual income ($)"],
+["incomeGrowthPercent","Income growth (%/yr)"],["povertyLine","Sample poverty line ($)"],
+["idrPercent","Income-driven % of discretionary"],["forgivenessYears","Forgiveness horizon (years)"],
+["refinanceRate","Refinance rate (%/yr)"],["refinanceTermYears","Refinance term (years)"],
+["extraMonthly","Extra principal ($/mo)"],["employerMonthly","Employer benefit ($/mo)"]];
+const $=c=>"$"+Math.round(c/100).toLocaleString("en-US");
+let plan={};
+async function init(){
+  plan=(await (await fetch("/api/defaults")).json()).defaultPlan;
+  document.getElementById("f").innerHTML=FIELDS.map(([k,l])=>
+    `<label>${l}<input type="number" step="any" name="${k}" value="${plan[k]}"></label>`).join("");
+  document.getElementById("f").addEventListener("input",e=>{
+    plan[e.target.name]=Number(e.target.value); update();});
+  update();
+}
+async function update(){
+  const d=await (await fetch("/api/analyze",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(plan)})).json();
+  const a=d.analysis;
+  document.getElementById("cards").innerHTML=`
+   <div class="card"><div>Standard payment</div><div class="big">${$(a.standardPaymentCents)}/mo</div>
+     <div>${a.affordability.paymentSharePercent}% of gross income — ${a.affordability.band}</div></div>
+   <div class="card"><div>Cheapest total</div><div class="big">${a.plans[a.cheapestKey].label.split(" (")[0]}</div>
+     <div>${$(a.plans[a.cheapestKey].totalPaidCents)} total paid</div></div>
+   <div class="card"><div>Lowest monthly</div><div class="big">${a.plans[a.lowestMonthlyKey].label.split(" (")[0]}</div>
+     <div>${$(a.plans[a.lowestMonthlyKey].firstPaymentCents)}/mo to start</div></div>
+   <div class="card"><div>Extra $${a.extra.extraMonthly}/mo</div><div class="big">Saves ${a.extra.monthsSaved} months</div>
+     <div>and ${$(a.extra.interestSavedCents)} interest; employer $${a.employer.employerMonthly}/mo saves ${a.employer.monthsSaved} months</div></div>`;
+  document.getElementById("plans").innerHTML=Object.values(a.plans).map(p=>
+    `<tr><td>${p.label}</td><td>${$(p.firstPaymentCents)}</td><td>${p.months}</td>
+     <td>${$(p.totalPaidCents)}</td><td>${$(p.totalInterestCents)}</td><td>${$(p.forgivenCents)}</td></tr>`).join("");
+  document.getElementById("sens").innerHTML=d.sensitivity.byExtra.map(s=>
+    `<tr><td>$${s.extraMonthly}</td><td>${s.payoffMonths}</td>
+     <td>${s.monthsSaved}</td><td>${$(s.interestSavedCents)}</td></tr>`).join("");
+  document.getElementById("warn").innerHTML=a.warnings.map(w=>`<li>${w}</li>`).join("");
+}
+init();
+</script></main></body></html>
